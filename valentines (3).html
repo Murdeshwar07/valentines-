@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 LOVE</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-pink: #fce4ec;
+    --window-border: #d94f6b;
+    --window-bg: #f8b4c8;
+    --inner-bg: #f5c6d0;
+    --title-bar: #f48ca5;
+    --btn-pink: #f8b4c8;
+    --btn-green: #b8d8a0;
+    --btn-green-dark: #8cb870;
+    --heart-red: #d94040;
+    --text-dark: #4a2030;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--bg-pink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ─── FALLING HEARTS BG ─── */
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .tiny-heart {
+    position: absolute;
+    color: var(--heart-red);
+    opacity: 0.6;
+    animation: fall linear infinite;
+    font-size: 10px;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.7; }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: 0.3; }
+  }
+
+  /* ─── SCREENS ─── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    padding: 20px;
+  }
+
+  .screen.active { display: flex; }
+
+  /* ─── PIXEL WINDOW ─── */
+  .pixel-window {
+    width: clamp(320px, 85vw, 500px);
+    background: var(--window-bg);
+    border: 5px solid var(--window-border);
+    border-radius: 4px;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.15), inset 0 0 0 3px rgba(255,255,255,0.2);
+    animation: windowPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes windowPop {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .title-bar {
+    background: var(--window-border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #c44060;
+  }
+
+  .title-text {
+    color: #fff;
+    font-size: clamp(10px, 2.5vw, 14px);
+    letter-spacing: 4px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+
+  .title-buttons { display: flex; gap: 6px; }
+
+  .title-btn {
+    width: 22px; height: 22px;
+    background: var(--btn-pink);
+    border: 2px solid #c44060;
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--window-border); cursor: default;
+  }
+
+  .hearts-row {
+    background: var(--title-bar);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-bottom: 3px solid #c44060;
+  }
+
+  .pixel-heart-svg { width: 28px; height: 26px; animation: heartPulse 1.5s ease-in-out infinite; }
+  .pixel-heart-svg:nth-child(2) { animation-delay: 0.2s; }
+  .pixel-heart-svg:nth-child(3) { animation-delay: 0.4s; }
+  .pixel-heart-svg:nth-child(5) { animation-delay: 0.2s; }
+  .pixel-heart-svg:nth-child(7) { animation-delay: 0.4s; }
+
+  @keyframes heartPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .heart-dot { width: 6px; height: 6px; background: var(--heart-red); border-radius: 1px; opacity: 0.6; }
+
+  .window-content {
+    background:
+      repeating-conic-gradient(rgba(255,200,210,0.3) 0% 25%, transparent 0% 50%)
+      0 0 / 16px 16px;
+    background-color: var(--inner-bg);
+    margin: 10px;
+    border: 3px solid var(--window-border);
+    border-radius: 2px;
+    padding: clamp(20px, 5vw, 35px) clamp(15px, 4vw, 30px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 280px;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* ─── QUESTION SCREEN ─── */
+  .question-text {
+    font-size: clamp(11px, 2.8vw, 16px);
+    color: var(--text-dark);
+    margin-bottom: 25px;
+    line-height: 1.8;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+  }
+
+  .pixel-cat {
+    font-size: clamp(60px, 15vw, 90px);
+    margin-bottom: 25px;
+    animation: catBounce 2s ease-in-out infinite;
+    filter: drop-shadow(3px 3px 0 rgba(0,0,0,0.1));
+  }
+
+  @keyframes catBounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-8px) rotate(-3deg); }
+    75% { transform: translateY(-4px) rotate(3deg); }
+  }
+
+  .btn-row {
+    display: flex; gap: 20px; align-items: center;
+    position: static; min-height: 60px; width: 100%; justify-content: center;
+  }
+
+  .pixel-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 2.5vw, 13px);
+    padding: 12px 24px;
+    border: 3px solid;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: transform 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .pixel-btn:active { transform: scale(0.95); }
+
+  .btn-no {
+    background: var(--btn-pink);
+    border-color: var(--window-border);
+    color: var(--window-border);
+    box-shadow: 3px 3px 0 #c44060;
+    transition: none;
+    z-index: 5;
+    user-select: none;
+  }
+
+  .btn-no.running { transition: all 0.2s ease-out; }
+
+  .btn-yes {
+    background: var(--btn-green);
+    border-color: var(--btn-green-dark);
+    color: #3a6020;
+    box-shadow: 3px 3px 0 #7aa858;
+  }
+
+  .btn-yes:hover { background: #c8e8b0; transform: scale(1.08); }
+
+  /* Reaction emoji on hover No */
+  .no-reaction {
+    position: fixed;
+    font-size: 2rem;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.2s;
+    animation: noShake 0.4s ease-in-out;
+  }
+
+  @keyframes noShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-15deg); }
+    75% { transform: rotate(15deg); }
+  }
+
+  .no-reaction.show { opacity: 1; }
+
+  /* ─── THANK YOU SCREEN ─── */
+  .thankyou-text {
+    font-size: clamp(9px, 2.2vw, 12px);
+    color: var(--text-dark);
+    line-height: 2.2;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+    margin-bottom: 10px;
+  }
+
+  .big-emoji {
+    font-size: clamp(50px, 12vw, 80px);
+    margin: 15px 0;
+    animation: happySpin 2s ease-in-out infinite;
+  }
+
+  @keyframes happySpin {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.1) rotate(-5deg); }
+    50% { transform: scale(1.15) rotate(0deg); }
+    75% { transform: scale(1.1) rotate(5deg); }
+  }
+
+  .love-text {
+    color: var(--heart-red);
+    font-size: clamp(14px, 3.5vw, 20px);
+    margin-top: 8px;
+    animation: loveGlow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes loveGlow {
+    0% { text-shadow: 0 0 5px rgba(217,64,64,0.3); }
+    100% { text-shadow: 0 0 20px rgba(217,64,64,0.6), 0 0 40px rgba(217,64,64,0.3); }
+  }
+
+  /* Media area */
+  .media-area {
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 4/3;
+    background:
+      repeating-conic-gradient(rgba(255,200,210,0.4) 0% 25%, transparent 0% 50%)
+      0 0 / 12px 12px;
+    background-color: rgba(255,255,255,0.5);
+    border: 3px dashed var(--window-border);
+    border-radius: 4px;
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .media-area .placeholder-content {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--window-border);
+  }
+
+  .media-area .placeholder-content span { font-size: 2.5rem; }
+  .media-area .placeholder-content p { font-size: 7px; line-height: 1.6; opacity: 0.7; }
+
+  .media-area img,
+  .media-area video {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 2px;
+  }
+
+  /* Confetti */
+  .confetti-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden;
+  }
+
+  .conf-piece {
+    position: absolute; top: -20px; font-size: 16px;
+    animation: confDrop linear forwards; opacity: 0;
+  }
+
+  @keyframes confDrop {
+    0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg) scale(0.4); opacity: 0; }
+  }
+
+  .pixel-window.entrance {
+    animation: windowSlam 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes windowSlam {
+    0% { transform: scale(2) rotate(10deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  @media (max-width: 400px) {
+    .pixel-window { width: 95vw; }
+    .window-content { padding: 15px 12px; min-height: 240px; }
+    .pixel-btn { padding: 10px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ═══════ SCREEN 1: THE QUESTION ═══════ -->
+<div class="screen active" id="screen1">
+  <div class="pixel-window">
+    <div class="title-bar">
+      <span class="title-text">LOVE</span>
+      <div class="title-buttons">
+        <div class="title-btn">─</div>
+        <div class="title-btn">□</div>
+        <div class="title-btn">✕</div>
+      </div>
+    </div>
+    <div class="hearts-row">
+      <svg class="pixel-heart-svg" viewBox="0 0 12 11"><rect x="1" y="0" width="3" height="1" fill="#d94040"/><rect x="6" y="0" width="3" height="1" fill="#d94040"/><rect x="0" y="1" width="5" height="1" fill="#d94040"/><rect x="5" y="1" width="5" height="1" fill="#d94040"/><rect x="0" y="2" width="10" height="1" fill="#d94040"/><rect x="0" y="3" width="10" height="1" fill="#d94040"/><rect x="1" y="4" width="8" height="1" fill="#d94040"/><rect x="1" y="5" width="8" height="1" fill="#d94040"/><rect x="2" y="6" width="6" height="1" fill="#d94040"/><rect x="3" y="7" width="4" height="1" fill="#d94040"/><rect x="4" y="8" width="2" height="1" fill="#d94040"/></svg>
+      <div class="heart-dot"></div>
+      <svg class="pixel-heart-svg" viewBox="0 0 12 11"><rect x="1" y="0" width="3" height="1" fill="#d94040"/><rect x="6" y="0" width="3" height="1" fill="#d94040"/><rect x="0" y="1" width="5" height="1" fill="#d94040"/><rect x="5" y="1" width="5" height="1" fill="#d94040"/><rect x="0" y="2" width="10" height="1" fill="#d94040"/><rect x="0" y="3" width="10" height="1" fill="#d94040"/><rect x="1" y="4" width="8" height="1" fill="#d94040"/><rect x="1" y="5" width="8" height="1" fill="#d94040"/><rect x="2" y="6" width="6" height="1" fill="#d94040"/><rect x="3" y="7" width="4" height="1" fill="#d94040"/><rect x="4" y="8" width="2" height="1" fill="#d94040"/></svg>
+      <div class="heart-dot"></div>
+      <svg class="pixel-heart-svg" viewBox="0 0 12 11"><rect x="1" y="0" width="3" height="1" fill="#d94040"/><rect x="6" y="0" width="3" height="1" fill="#d94040"/><rect x="0" y="1" width="5" height="1" fill="#d94040"/><rect x="5" y="1" width="5" height="1" fill="#d94040"/><rect x="0" y="2" width="10" height="1" fill="#d94040"/><rect x="0" y="3" width="10" height="1" fill="#d94040"/><rect x="1" y="4" width="8" height="1" fill="#d94040"/><rect x="1" y="5" width="8" height="1" fill="#d94040"/><rect x="2" y="6" width="6" height="1" fill="#d94040"/><rect x="3" y="7" width="4" height="1" fill="#d94040"/><rect x="4" y="8" width="2" height="1" fill="#d94040"/></svg>
+    </div>
+    <div class="window-content" id="contentArea1">
+      <p class="question-text">Will you be my<br>Valentine? 💕</p>
+      <div class="pixel-cat">😺</div>
+      <div class="btn-row" id="btnRow">
+        <button class="pixel-btn btn-no" id="btnNo">NO</button>
+        <button class="pixel-btn btn-yes" id="btnYes">YES</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SCREEN 2: YES RESPONSE ═══════ -->
+<div class="screen" id="screen2">
+  <div class="pixel-window entrance">
+    <div class="title-bar">
+      <span class="title-text">LOVE</span>
+      <div class="title-buttons">
+        <div class="title-btn">─</div>
+        <div class="title-btn">□</div>
+        <div class="title-btn">✕</div>
+      </div>
+    </div>
+    <div class="hearts-row">
+      <svg class="pixel-heart-svg" viewBox="0 0 12 11"><rect x="1" y="0" width="3" height="1" fill="#d94040"/><rect x="6" y="0" width="3" height="1" fill="#d94040"/><rect x="0" y="1" width="5" height="1" fill="#d94040"/><rect x="5" y="1" width="5" height="1" fill="#d94040"/><rect x="0" y="2" width="10" height="1" fill="#d94040"/><rect x="0" y="3" width="10" height="1" fill="#d94040"/><rect x="1" y="4" width="8" height="1" fill="#d94040"/><rect x="1" y="5" width="8" height="1" fill="#d94040"/><rect x="2" y="6" width="6" height="1" fill="#d94040"/><rect x="3" y="7" width="4" height="1" fill="#d94040"/><rect x="4" y="8" width="2" height="1" fill="#d94040"/></svg>
+      <div class="heart-dot"></div>
+      <svg class="pixel-heart-svg" viewBox="0 0 12 11"><rect x="1" y="0" width="3" height="1" fill="#d94040"/><rect x="6" y="0" width="3" height="1" fill="#d94040"/><rect x="0" y="1" width="5" height="1" fill="#d94040"/><rect x="5" y="1" width="5" height="1" fill="#d94040"/><rect x="0" y="2" width="10" height="1" fill="#d94040"/><rect x="0" y="3" width="10" height="1" fill="#d94040"/><rect x="1" y="4" width="8" height="1" fill="#d94040"/><rect x="1" y="5" width="8" height="1" fill="#d94040"/><rect x="2" y="6" width="6" height="1" fill="#d94040"/><rect x="3" y="7" width="4" height="1" fill="#d94040"/><rect x="4" y="8" width="2" height="1" fill="#d94040"/></svg>
+      <div class="heart-dot"></div>
+      <svg class="pixel-heart-svg" viewBox="0 0 12 11"><rect x="1" y="0" width="3" height="1" fill="#d94040"/><rect x="6" y="0" width="3" height="1" fill="#d94040"/><rect x="0" y="1" width="5" height="1" fill="#d94040"/><rect x="5" y="1" width="5" height="1" fill="#d94040"/><rect x="0" y="2" width="10" height="1" fill="#d94040"/><rect x="0" y="3" width="10" height="1" fill="#d94040"/><rect x="1" y="4" width="8" height="1" fill="#d94040"/><rect x="1" y="5" width="8" height="1" fill="#d94040"/><rect x="2" y="6" width="6" height="1" fill="#d94040"/><rect x="3" y="7" width="4" height="1" fill="#d94040"/><rect x="4" y="8" width="2" height="1" fill="#d94040"/></svg>
+    </div>
+    <div class="window-content">
+      <div class="big-emoji">🥰</div>
+      <p class="thankyou-text">
+        Oh thank you for<br>
+        choosing the right<br>
+        option cutie!<br>
+        You are the best.
+      </p>
+      <p class="love-text">I Love You! 💖</p>
+
+      <div class="media-area" id="mediaArea">
+        <iframe 
+          src="https://drive.google.com/file/d/11Oqlhk7lhT5i8XOjmRow9ZYRhS5f0qMp/preview" 
+          width="100%" 
+          height="100%" 
+          allow="autoplay" 
+          frameborder="0"
+          style="border:none; border-radius:2px;"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="confetti-layer" id="confettiLayer"></div>
+<div class="no-reaction" id="noReaction">😡</div>
+
+<script>
+  // ─── FALLING HEARTS ───
+  const heartsBg = document.getElementById('heartsBg');
+  const heartChars = ['❤', '♥', '💕'];
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'tiny-heart';
+    h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (8 + Math.random() * 10) + 'px';
+    h.style.animationDuration = (4 + Math.random() * 6) + 's';
+    h.style.animationDelay = Math.random() * 2 + 's';
+    heartsBg.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }
+  setInterval(spawnHeart, 300);
+
+  // ─── RUNAWAY "NO" BUTTON ───
+  const btnNo = document.getElementById('btnNo');
+  const noReaction = document.getElementById('noReaction');
+  const contentArea = document.getElementById('contentArea1');
+  const sadEmojis = ['😡', '🥺', '😢', '😤', '💔', '😭', '🙄', '😾', '👉👈'];
+  let escapeCount = 0;
+
+  function escapeNo(e) {
+    escapeCount++;
+    btnNo.classList.add('running');
+
+    // Show a sad/angry reaction
+    const emoji = sadEmojis[Math.floor(Math.random() * sadEmojis.length)];
+    noReaction.textContent = emoji;
+    const cx = e.clientX || e.touches?.[0]?.clientX || window.innerWidth / 2;
+    const cy = e.clientY || e.touches?.[0]?.clientY || window.innerHeight / 2;
+    noReaction.style.left = cx + 'px';
+    noReaction.style.top = (cy - 40) + 'px';
+    noReaction.classList.add('show');
+    setTimeout(() => noReaction.classList.remove('show'), 600);
+
+    // Switch to fixed position on first escape
+    const btnW = btnNo.offsetWidth;
+    const btnH = btnNo.offsetHeight;
+
+    // Get the pixel-window bounds (keep NO inside the window visually)
+    const windowEl = document.querySelector('#screen1 .pixel-window');
+    const windowRect = windowEl.getBoundingClientRect();
+
+    // Add padding so button stays comfortably inside
+    const pad = 15;
+    const minX = windowRect.left + pad;
+    const minY = windowRect.top + 80 + pad; // below title bar & hearts row
+    const maxX = windowRect.right - btnW - pad;
+    const maxY = windowRect.bottom - btnH - pad;
+
+    // Random position within the window bounds
+    const newX = minX + Math.random() * Math.max(maxX - minX, 0);
+    const newY = minY + Math.random() * Math.max(maxY - minY, 0);
+
+    btnNo.style.position = 'fixed';
+    btnNo.style.left = newX + 'px';
+    btnNo.style.top = newY + 'px';
+    btnNo.style.margin = '0';
+
+    // Shrink after many tries
+    if (escapeCount > 4) { btnNo.style.fontSize = '9px'; btnNo.style.padding = '8px 14px'; }
+    if (escapeCount > 7) { btnNo.style.opacity = '0.4'; btnNo.style.fontSize = '7px'; }
+    if (escapeCount > 11) { btnNo.style.display = 'none'; }
+  }
+
+  btnNo.addEventListener('mouseenter', escapeNo);
+  btnNo.addEventListener('touchstart', (e) => { e.preventDefault(); escapeNo(e); });
+
+  // ─── YES → SCREEN 2 ───
+  document.getElementById('btnYes').addEventListener('click', () => {
+    document.getElementById('screen1').classList.remove('active');
+    document.getElementById('screen2').classList.add('active');
+    launchConfetti();
+  });
+
+  // ─── CONFETTI ───
+  function launchConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const items = ['💖', '✨', '💕', '🎉', '💗', '❤️', '🩷', '⭐', '🌸', '💘'];
+    for (let i = 0; i < 50; i++) {
+      const c = document.createElement('div');
+      c.className = 'conf-piece';
+      c.textContent = items[Math.floor(Math.random() * items.length)];
+      c.style.left = Math.random() * 100 + '%';
+      c.style.fontSize = (12 + Math.random() * 18) + 'px';
+      c.style.animationDelay = Math.random() * 2 + 's';
+      c.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+      layer.appendChild(c);
+    }
+    setTimeout(() => layer.innerHTML = '', 6000);
+  }
+</script>
+</body>
+</html>
